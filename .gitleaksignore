@@ -1,0 +1,2 @@
+# False positive: FORGEJO_DB_PASSWORD= is an intentionally empty placeholder in the example env file.
+config/forgejo.env.example:generic-api-key:46

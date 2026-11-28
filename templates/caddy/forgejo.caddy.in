@@ -1,0 +1,14 @@
+# Forgejo behind Caddy. Written by forgejo-install.sh --proxy caddy.
+# Add "import @CADDY_SNIPPET@" to your Caddyfile, then reload Caddy.
+# Caddy obtains and renews a certificate automatically when the name is
+# publicly reachable. For a certificate you already have, uncomment "tls".
+@DOMAIN@ {
+    # tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/private.key
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+    reverse_proxy 127.0.0.1:@HTTP_PORT@
+}

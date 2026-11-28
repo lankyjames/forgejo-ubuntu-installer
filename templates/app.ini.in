@@ -1,0 +1,26 @@
+; Initial configuration written by forgejo-install.sh.
+; It is only created when no app.ini exists. Finish the setup in the web
+; installer, which keeps these values and sets INSTALL_LOCK = true.
+APP_NAME = Forgejo
+RUN_USER = @USER@
+WORK_PATH = @WORK_DIR@
+RUN_MODE = prod
+
+[server]
+DOMAIN = @DOMAIN@
+SSH_DOMAIN = @DOMAIN@
+HTTP_ADDR = @HTTP_ADDR@
+HTTP_PORT = @HTTP_PORT@
+ROOT_URL = @ROOT_URL@
+
+[database]
+@DB_SETTINGS@
+
+[repository]
+ROOT = @WORK_DIR@/data/forgejo-repositories
+
+[log]
+ROOT_PATH = @WORK_DIR@/log
+
+[security]
+INSTALL_LOCK = false

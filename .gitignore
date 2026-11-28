@@ -1,0 +1,11 @@
+# Local configuration may contain database passwords
+*.env
+!config/*.env.example
+# Downloaded artifacts and backups
+forgejo-*-linux-*
+*.zip
+*.bin
+# Editor and OS files
+*.swp
+*~
+.DS_Store

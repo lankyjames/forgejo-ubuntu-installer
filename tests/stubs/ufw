@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Test stub for ufw: records calls and succeeds.
+echo "ufw $*" >>"${STUB_LOG:-/dev/null}"
+exit 0

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shfmt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shfmt
+      - name: shellcheck
+        run: >-
+          shellcheck -x forgejo-install.sh forgejo-upgrade.sh lib/*.sh
+          tests/*.sh tests/lib/*.sh tests/stubs/*
+      - name: shfmt
+        run: shfmt -i 2 -ci -d .
+
+  test:
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install gpg for the real signature test
+        run: apt-get update && apt-get install -y --no-install-recommends gnupg
+      - name: Run tests
+        run: bash tests/run.sh

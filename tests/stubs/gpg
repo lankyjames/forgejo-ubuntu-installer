@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Test stub for gpg. STUB_GPG_MODE: good (default), subkey, bad, nokey, revoked.
+set -euo pipefail
+echo "gpg $*" >>"${STUB_LOG:-/dev/null}"
+primary="${STUB_GPG_FPR:-AAAABBBBCCCCDDDDEEEEFFFF0000111122223333}"
+sub="9999888877776666555544443333222211110000"
+for a in "$@"; do
+  case "$a" in
+    --import | --recv-keys)
+      [[ "${STUB_GPG_IMPORT:-ok}" == "ok" ]] || exit 2
+      exit 0
+      ;;
+    --verify)
+      case "${STUB_GPG_MODE:-good}" in
+        good | subkey)
+          echo "[GNUPG:] NEWSIG"
+          echo "[GNUPG:] GOODSIG 1111222233334444 Forgejo Releases"
+          echo "[GNUPG:] VALIDSIG $sub 2026-01-15 1768485295 0 4 0 22 10 00 $primary"
+          exit 0
+          ;;
+        revoked)
+          echo "[GNUPG:] GOODSIG 1111222233334444 Forgejo Releases"
+          echo "[GNUPG:] REVKEYSIG 1111222233334444 Forgejo Releases"
+          echo "[GNUPG:] VALIDSIG $sub 2026-01-15 1768485295 0 4 0 22 10 00 $primary"
+          exit 0
+          ;;
+        bad)
+          echo "[GNUPG:] BADSIG 1111222233334444 Forgejo Releases"
+          exit 1
+          ;;
+        nokey)
+          echo "[GNUPG:] ERRSIG 1111222233334444 22 10 00 1768485295 9 -"
+          echo "[GNUPG:] NO_PUBKEY 1111222233334444"
+          exit 2
+          ;;
+      esac
+      ;;
+  esac
+done
+exit 0

@@ -1,0 +1,32 @@
+# Managed by forgejo-install.sh. Local changes are overwritten on the next run;
+# put overrides in a drop-in instead: systemctl edit @SERVICE@
+[Unit]
+Description=Forgejo (self-hosted Git service)
+After=network-online.target @DB_UNIT@
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@WORK_DIR@
+ExecStart=@BIN_PATH@ web --config @CONFIG_DIR@/app.ini --work-path @WORK_DIR@
+Restart=always
+RestartSec=2s
+Environment=USER=@USER@ HOME=@HOME_DIR@ FORGEJO_WORK_DIR=@WORK_DIR@
+
+# Hardening. The web installer writes app.ini, so the config directory must
+# stay writable for the service account until setup is finished.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=@WORK_DIR@ @CONFIG_DIR@ @HOME_DIR@
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,43 @@
+# Forgejo reverse proxy with TLS termination. Managed by forgejo-install.sh.
+map $http_upgrade $forgejo_connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @DOMAIN@;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    # "listen ... http2" works on nginx 1.24 (Ubuntu 24.04). On nginx 1.25.1+
+    # you may switch to "listen 443 ssl;" plus "http2 on;".
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name @DOMAIN@;
+
+    ssl_certificate     @TLS_CERT@;
+    ssl_certificate_key @TLS_KEY@;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:ForgejoTLS:10m;
+
+    include /etc/nginx/snippets/forgejo-security-headers.conf;
+    # Enable HSTS only after HTTPS works reliably for this name.
+    # add_header Strict-Transport-Security "max-age=31536000" always;
+
+    client_max_body_size 512M;
+
+    location / {
+        proxy_pass http://127.0.0.1:@HTTP_PORT@;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $forgejo_connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}

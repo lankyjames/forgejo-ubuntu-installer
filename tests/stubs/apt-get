@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Test stub for apt-get: records calls and succeeds.
+echo "apt-get $*" >>"${STUB_LOG:-/dev/null}"
+exit 0

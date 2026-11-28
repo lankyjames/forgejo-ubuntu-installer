@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Test stub for curl: serves files from $STUB_FIXTURES, never uses the network.
+set -euo pipefail
+out="" url=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o | --output)
+      out="$2"
+      shift
+      ;;
+    http://* | https://*) url="$1" ;;
+  esac
+  shift
+done
+echo "curl $url" >>"${STUB_LOG:-/dev/null}"
+[[ -n "$url" ]] || exit 2
+host="${url#*://}"
+host="${host%%/*}"
+for h in ${STUB_FAIL_HOSTS:-}; do
+  [[ "$h" == "$host" ]] && exit 7
+done
+case "$url" in
+  */api/healthz)
+    [[ "${STUB_HEALTH:-ok}" == "ok" ]] || exit 22
+    exit 0
+    ;;
+  */releases/latest) src="$STUB_FIXTURES/latest.json" ;;
+  *) src="$STUB_FIXTURES/${url##*/}" ;;
+esac
+[[ -f "$src" ]] || exit 22
+if [[ -n "$out" ]]; then
+  cp "$src" "$out"
+else
+  cat "$src"
+fi

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Test stub for systemctl: records calls. STUB_ACTIVE=no makes is-active fail;
+# STUB_FAIL_START=yes makes "systemctl start" fail.
+echo "systemctl $*" >>"${STUB_LOG:-/dev/null}"
+if [[ "${1:-}" == "start" && "${STUB_FAIL_START:-no}" == "yes" ]]; then
+  exit 1
+fi
+if [[ "${1:-}" == "is-active" ]]; then
+  [[ "${STUB_ACTIVE:-yes}" == "yes" ]]
+  exit
+fi
+exit 0
